@@ -28,6 +28,8 @@ const providerNames = {
   pollinations: 'Pollinations (Zero-Key)',
   groq: 'Groq (Llama 3.3)',
   gemini: 'Gemini 2.5 Flash',
+  cerebras: 'Cerebras (Llama 3.3)',
+  cohere: 'Cohere (Command R+)',
   openrouter: 'OpenRouter (:free)',
 };
 

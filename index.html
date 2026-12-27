@@ -100,13 +100,18 @@
         <label class="field-label" for="provider-select">Provider</label>
         <select id="provider-select">
           <option value="pollinations">Pollinations AI (Zero API Key Required)</option>
-          <option value="groq">Groq (Llama 3.3 70B — Free Key)</option>
-          <option value="gemini">Google Gemini 2.5 Flash (Free Key)</option>
+          <option value="groq">Groq (Llama 3.3 70B — Free Key, No Card)</option>
+          <option value="gemini">Google Gemini 2.5 Flash (Free Key, No Card)</option>
+          <option value="cerebras">Cerebras (Ultra-Fast Llama 3.3 — Free Key)</option>
+          <option value="cohere">Cohere (Command R+ — Free Key, No Card)</option>
           <option value="openrouter">OpenRouter (:free Models — Free Key)</option>
         </select>
 
-        <label class="field-label" for="api-key-input">API Key (only for Groq / Gemini / OpenRouter)</label>
+        <label class="field-label" for="api-key-input">API Key (only for Groq / Gemini / Cerebras / Cohere / OpenRouter)</label>
         <input type="password" id="api-key-input" placeholder="Leave blank for Pollinations Zero-Key mode" />
+        <p class="modal-sub">
+          Curated from <a href="https://github.com/mnfst/awesome-free-llm-apis" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">mnfst/awesome-free-llm-apis</a> (15.9k★).
+        </p>
 
         <div class="modal-actions">
           <button type="button" class="primary-btn" id="save-settings-btn">Save Settings</button>

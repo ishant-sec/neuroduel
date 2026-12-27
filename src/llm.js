@@ -107,6 +107,54 @@ export async function callFreeLLM({ provider, apiKey, systemPrompt, userPrompt, 
     };
   }
 
+  if (provider === 'cerebras' && apiKey) {
+    const res = await fetch('https://api.cerebras.ai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      }),
+    });
+    if (!res.ok) throw new Error(`Cerebras HTTP ${res.status}`);
+    const data = await res.json();
+    return {
+      text: data.choices?.[0]?.message?.content || 'No response',
+      ms: Math.round(performance.now() - t0),
+      source: 'Cerebras (Llama 3.3 70B)',
+    };
+  }
+
+  if (provider === 'cohere' && apiKey) {
+    const res = await fetch('https://api.cohere.ai/compatibility/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'command-r-plus',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      }),
+    });
+    if (!res.ok) throw new Error(`Cohere HTTP ${res.status}`);
+    const data = await res.json();
+    return {
+      text: data.choices?.[0]?.message?.content || 'No response',
+      ms: Math.round(performance.now() - t0),
+      source: 'Cohere (Command R+)',
+    };
+  }
+
   // Default: Zero-Key Free Pollinations AI (POST then GET fallback)
   try {
     const res = await fetch('https://text.pollinations.ai/openai', {
