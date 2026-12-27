@@ -20,13 +20,23 @@ themeToggle?.addEventListener('click', () => {
   applyTheme(cur === 'dark' ? 'light' : 'dark');
 });
 
+// Register PWA Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
 // --- Provider Settings ---
-let provider = localStorage.getItem('neuroduel_provider') || 'pollinations';
+let provider = localStorage.getItem('neuroduel_provider') || 'auto';
 let apiKey = localStorage.getItem('neuroduel_apikey') || '';
+let keysMap = JSON.parse(localStorage.getItem('neuroduel_keys_map') || '{}');
+if (provider !== 'pollinations' && provider !== 'auto' && apiKey && !keysMap[provider]) {
+  keysMap[provider] = apiKey;
+}
 
 const providerNames = {
+  auto: 'Smart Auto-Failover',
   pollinations: 'Pollinations (Zero-Key)',
-  groq: 'Groq (Llama 3.3)',
+  groq: 'Groq (GPT-OSS 120B)',
   gemini: 'Gemini 2.5 Flash',
   cerebras: 'Cerebras (Llama 3.3)',
   cohere: 'Cohere (Command R+)',
@@ -34,22 +44,30 @@ const providerNames = {
 };
 
 function updateProviderBadge() {
-  document.getElementById('active-provider-label').textContent = providerNames[provider] || providerNames.pollinations;
+  document.getElementById('active-provider-label').textContent = providerNames[provider] || providerNames.auto;
 }
 updateProviderBadge();
 
 const modal = document.getElementById('settings-modal');
 document.getElementById('settings-open-btn').addEventListener('click', () => {
   document.getElementById('provider-select').value = provider;
-  document.getElementById('api-key-input').value = apiKey;
+  document.getElementById('api-key-input').value = keysMap[provider] || apiKey;
   modal.classList.remove('hidden');
 });
 document.getElementById('settings-close-btn').addEventListener('click', () => modal.classList.add('hidden'));
 document.getElementById('save-settings-btn').addEventListener('click', () => {
   provider = document.getElementById('provider-select').value;
   apiKey = document.getElementById('api-key-input').value.trim();
+  if (apiKey && provider !== 'pollinations' && provider !== 'auto') {
+    keysMap[provider] = apiKey;
+  } else if (apiKey && provider === 'auto') {
+    if (apiKey.startsWith('gsk_')) keysMap.groq = apiKey;
+    else if (apiKey.startsWith('AIza')) keysMap.gemini = apiKey;
+    else if (apiKey.startsWith('sk-or-')) keysMap.openrouter = apiKey;
+  }
   localStorage.setItem('neuroduel_provider', provider);
   localStorage.setItem('neuroduel_apikey', apiKey);
+  localStorage.setItem('neuroduel_keys_map', JSON.stringify(keysMap));
   updateProviderBadge();
   modal.classList.add('hidden');
 });
@@ -126,8 +144,8 @@ document.getElementById('prompt-form').addEventListener('submit', async (e) => {
       </div>`;
 
     const [resA, resB] = await Promise.allSettled([
-      callFreeLLM({ provider, apiKey, systemPrompt: modeCfg.sysA, userPrompt, modelHint: 'openai' }),
-      callFreeLLM({ provider, apiKey, systemPrompt: modeCfg.sysB, userPrompt, modelHint: 'mistral' }),
+      callFreeLLM({ provider, apiKey, keysMap, systemPrompt: modeCfg.sysA, userPrompt, modelHint: 'openai' }),
+      callFreeLLM({ provider, apiKey, keysMap, systemPrompt: modeCfg.sysB, userPrompt, modelHint: 'mistral' }),
     ]);
 
     const cardHtml = (label, res, side) => {

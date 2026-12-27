@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NeuroDuel — Free AI Studio &amp; Battle Arena</title>
+    <meta name="theme-color" content="#f97316" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <meta
       name="description"
       content="NeuroDuel by Ishant — Free LLM Battle Arena, Code Roaster & Fixer, Prompt Enhancer, and Security Auditor powered by zero-key & free-tier AI APIs."
@@ -99,6 +101,7 @@
 
         <label class="field-label" for="provider-select">Provider</label>
         <select id="provider-select">
+          <option value="auto">Smart Auto-Failover (All Saved Keys)</option>
           <option value="pollinations">Pollinations AI (Zero API Key Required)</option>
           <option value="groq">Groq (Llama 3.3 70B — Free Key, No Card)</option>
           <option value="gemini">Google Gemini 2.5 Flash (Free Key, No Card)</option>

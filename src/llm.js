@@ -36,18 +36,18 @@ export const MODES = {
   },
 };
 
-export async function callFreeLLM({ provider, apiKey, systemPrompt, userPrompt, modelHint = 'openai' }) {
+export async function callFreeLLM({ provider, apiKey, keysMap = {}, systemPrompt, userPrompt, modelHint = 'openai' }) {
   const t0 = performance.now();
 
-  if (provider === 'groq' && apiKey) {
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const tryOpenAICompat = async (url, key, model, label) => {
+    const res = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${key}`,
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },
@@ -55,13 +55,65 @@ export async function callFreeLLM({ provider, apiKey, systemPrompt, userPrompt, 
         temperature: 0.7,
       }),
     });
-    if (!res.ok) throw new Error(`Groq HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`${label} HTTP ${res.status}`);
     const data = await res.json();
     return {
       text: data.choices?.[0]?.message?.content || 'No response',
       ms: Math.round(performance.now() - t0),
-      source: 'Groq (Llama 3.3 70B)',
+      source: `${label} (${model})`,
     };
+  };
+
+  if (provider === 'auto') {
+    const chain = [
+      ['groq', 'https://api.groq.com/openai/v1/chat/completions', 'openai/gpt-oss-120b', 'Groq'],
+      ['groq', 'https://api.groq.com/openai/v1/chat/completions', 'openai/gpt-oss-20b', 'Groq'],
+      ['cerebras', 'https://api.cerebras.ai/v1/chat/completions', 'llama-3.3-70b', 'Cerebras'],
+      ['cohere', 'https://api.cohere.ai/compatibility/v1/chat/completions', 'command-r-plus', 'Cohere'],
+      ['openrouter', 'https://openrouter.ai/api/v1/chat/completions', 'meta-llama/llama-3.3-70b-instruct:free', 'OpenRouter'],
+    ];
+    for (const [pid, url, model, label] of chain) {
+      const k = keysMap[pid];
+      if (!k) continue;
+      try {
+        return await tryOpenAICompat(url, k, model, label);
+      } catch {
+        // failover to next
+      }
+    }
+    if (keysMap.gemini) {
+      try {
+        const gUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(keysMap.gemini)}`;
+        const res = await fetch(gUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return {
+            text: data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response',
+            ms: Math.round(performance.now() - t0),
+            source: 'Google Gemini 2.5 Flash',
+          };
+        }
+      } catch {
+        // failover to pollinations
+      }
+    }
+  }
+
+  if (provider === 'groq' && apiKey) {
+    for (const m of ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant']) {
+      try {
+        return await tryOpenAICompat('https://api.groq.com/openai/v1/chat/completions', apiKey, m, 'Groq');
+      } catch (e) {
+        if (m === 'llama-3.1-8b-instant') throw e;
+      }
+    }
   }
 
   if (provider === 'gemini' && apiKey) {
