@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeuroDuel — Free AI Studio &amp; Battle Arena</title>
+    <meta
+      name="description"
+      content="NeuroDuel by Ishant — Free LLM Battle Arena, Code Roaster & Fixer, Prompt Enhancer, and Security Auditor powered by zero-key & free-tier AI APIs."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f17'/%3E%3Cpath d='M20 44 L32 16 L44 44 M25 35 H39' fill='none' stroke='%23f97316' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">FREE LLM</span>
+          <h1>NeuroDuel</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="pill-btn" id="settings-open-btn" title="API Provider Settings">
+            ⚙️ <span id="active-provider-label">Pollinations (Zero-Key)</span>
+          </button>
+          <button class="pill-btn" id="theme-toggle" title="Switch Theme">
+            <span id="theme-icon">☀️</span>
+            <span id="theme-label">White</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-wrap">
+      <!-- Mode Selector -->
+      <div class="modes-bar" role="tablist">
+        <button class="mode-tab active" data-mode="arena" id="mode-arena">⚔️ AI Battle Arena</button>
+        <button class="mode-tab" data-mode="roast" id="mode-roast">🔥 Code Roaster</button>
+        <button class="mode-tab" data-mode="prompt" id="mode-prompt">⚡ Prompt Enhancer</button>
+        <button class="mode-tab" data-mode="security" id="mode-security">🛡️ Security Auditor</button>
+        <button class="mode-tab" data-mode="chat" id="mode-chat">💬 Free AI Chat</button>
+      </div>
+
+      <!-- Active Mode Info + Arena Scoreboard -->
+      <div class="mode-banner">
+        <div>
+          <h2 id="mode-title">AI Battle Arena</h2>
+          <p id="mode-desc">Two AI personas answer your prompt side-by-side. Vote for the better response!</p>
+        </div>
+        <div class="scoreboard" id="arena-scoreboard">
+          <span>Persona A: <strong id="score-a">0</strong></span>
+          <span>Persona B: <strong id="score-b">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Prompt Input Box -->
+      <form class="prompt-card" id="prompt-form">
+        <textarea
+          id="prompt-input"
+          rows="3"
+          placeholder="Ask anything or paste a coding problem..."
+          required
+        ></textarea>
+        <div class="prompt-footer">
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" data-sample="Explain async/await vs Promises in JavaScript with a clean example." id="sample-1">JS Async</button>
+            <button type="button" class="chip-btn" data-sample="def login(u,p): return db.execute(f'SELECT * FROM users WHERE u={u}')" id="sample-2">Buggy SQL</button>
+            <button type="button" class="chip-btn" data-sample="Write a Python one-liner to check open ports on localhost" id="sample-3">Python Tip</button>
+          </div>
+          <div class="run-actions">
+            <button type="button" class="secondary-btn" id="clear-btn">Clear</button>
+            <button type="submit" class="primary-btn" id="run-btn">Run AI &rarr;</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Output Area -->
+      <section id="output-area" class="output-area"></section>
+    </main>
+
+    <!-- Provider Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Free LLM Provider Settings</h3>
+          <button type="button" class="close-btn" id="settings-close-btn">&times;</button>
+        </div>
+        <p class="modal-sub">
+          Works out-of-the-box with <strong>Pollinations (No API Key)</strong>. Optionally plug in your own free-tier key (saved only in your browser's localStorage).
+        </p>
+
+        <label class="field-label" for="provider-select">Provider</label>
+        <select id="provider-select">
+          <option value="pollinations">Pollinations AI (Zero API Key Required)</option>
+          <option value="groq">Groq (Llama 3.3 70B — Free Key)</option>
+          <option value="gemini">Google Gemini 2.5 Flash (Free Key)</option>
+          <option value="openrouter">OpenRouter (:free Models — Free Key)</option>
+        </select>
+
+        <label class="field-label" for="api-key-input">API Key (only for Groq / Gemini / OpenRouter)</label>
+        <input type="password" id="api-key-input" placeholder="Leave blank for Pollinations Zero-Key mode" />
+
+        <div class="modal-actions">
+          <button type="button" class="primary-btn" id="save-settings-btn">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>NeuroDuel &bull; Built by <strong>Ishant</strong></span>
+        <div class="footer-links">
+          <a href="https://parjapatuishant-lgtm.github.io/ishant-portfolio/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+          <a href="https://github.com/parjapatuishant-lgtm/neuroduel" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
